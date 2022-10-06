@@ -1,7 +1,3 @@
-# OCR Survey
-
-***
-
 ### OCR 기술 동향
 - NAVER
   - Clova AI의 [DEMO](https://clova.ai/ocr) : 영수증, 신용카드, 사업자 등록증, 고지서, 명함, 신분증
