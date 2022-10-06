@@ -1,4 +1,6 @@
 ## Model Serving Survey
+* [Model Serving](https://github.com/kmouleejunhyuk/MarchHare/wiki/Model-Serving)
+
 * [BentoML](https://github.com/kmouleejunhyuk/MarchHare/wiki/BentoML)
 * [TorchServe](https://github.com/kmouleejunhyuk/MarchHare/wiki/TorchServing)
 * [Seldon-core](https://github.com/kmouleejunhyuk/MarchHare/wiki/Seldon-core)
