@@ -1,3 +1,4 @@
+#airflow
 1. What is Airflow?
     - scheduling tool(https://www.youtube.com/watch?v=Q33JAlXgXfY) -> similar to crontab and stepfunctions
 2. Why to use?
