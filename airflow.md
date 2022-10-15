@@ -18,6 +18,7 @@
             - tasks: work 정의
                 - Operators{python, bash, k8s, custom...}: task에 의해 어떤 것이 이루어지는지 정의  
             - sensors: 언제 들어올지 모르는 task에 대해 감시(ex: 특정 파일이 있는지 감지, 종류는 여러 가지 aws/sagemaker...etc)
+            - flags: (추가 예정)
     - scheduler, executer, worker
         - worker computes taskinstance with Operators
         - executer queues taskinstances
@@ -40,11 +41,14 @@
     
 <img width="1392" alt="image" src="https://user-images.githubusercontent.com/49234207/194900771-9241ac8a-7513-4df8-bceb-708d30553045.png">
 
-    - create custom DAG(will be tried with k8s)
-        - see ~/airflow/custom_dag.py (https://www.youtube.com/watch?v=K9AnJ9_ZAXE&t=2568s)
+    - create custom DAG(will be tried with minikube(5 node setting))
+        - purpose: run simple image testing script on multiple node when file is modified with sensor
+        - image testing script(2 script): sleeps 5 seconds in the end, print extension(jpg, jpeg, png) and image size(HWC format)
+        - DAG: see ~/airflow/custom_dag.py (https://www.youtube.com/watch?v=K9AnJ9_ZAXE&t=2568s)
 
     - Xcom
         - every tasks has outputs, and sometimes, it needs to be transfered to another task!
+        - in example, every task outputs will be flag(True/False), and if flag is null, further task will not be executed
 
 
 
