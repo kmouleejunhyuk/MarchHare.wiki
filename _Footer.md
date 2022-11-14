@@ -9,3 +9,6 @@
 
 ## Model Survey
 * [OCR pre-survey](https://github.com/kmouleejunhyuk/MarchHare/wiki/OCR-Pre-Survey)
+
+## kubernetes setting
+* [Install k8s](https://github.com/kmouleejunhyuk/MarchHare/wiki/Install-k8s(kubernetes))
