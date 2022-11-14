@@ -1,0 +1,150 @@
+# k8s(kubernetes) 설치
+[cluster figure 첨부]
+
+### 0. VM setting
+- 각각을 master node / worker1 node / worker2 node로 지정한다.
+- 위 그림과 같이 cluster에 NAT network를 설정하고, 각 노드에 고정 ip를 설정한다.
+
+### 1. docker install
+```bash
+sudo apt-get update
+sudo dpkg --configure -a
+sudo apt-get install -y ca-certificates curl gnupg lsb-release
+```
+```bash
+sudo mkdir -p /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```
+```bash
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+```
+docker 확인
+```bash
+sudo docker run hello-world
+```
+
+### 2. kubernetes install
+2-1. pre-setting
+- swap off
+  ```bash
+  sudo sed -i -e '/swap.img/d' /etc/fstab
+  ```
+- Traffic setup
+  이 모듈을 로드하면 브릿지를 통과하는 트래픽이 netfilter(iptables)를 거치도록 활성화된다.
+  ```bash
+  cat <<EOF | sudo tee /etc/modules-load.d/k8s.conf
+  br_netfilter
+  EOF
+  ```
+  ```bash
+  cat <<EOF | sudo tee /etc/sysctl.d/k8s.conf
+  net.bridge.bridge-nf-call-ip6tables=1
+  net.bridge.bridge-nf-call-iptables=1
+  EOF
+  sudo sysctl --system
+  ```
+- 방화벽 해제
+  ```bash
+  sudo systemctl stop firewalld
+  sudo systemctl disable firewalld
+  ```
+2-2. k8s install(kubelet, kubeadm, kubectl)
+```bash
+sudo curl -fsSLo /usr/share/keyrings/kubernetes-archive-keyring.gpg https://packages.cloud.google.com/apt/doc/apt-key.gpg
+echo "deb [signed-by=/usr/share/keyrings/kubernetes-archive-keyring.gpg] https://apt.kubernetes.io/ kubernetes-xenial main" | sudo tee /etc/apt/sources.list.d/kubernetes.list
+```
+```bash
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+```
+
+### 3. systemd - cgroup   
+kubernetes 1.22버전부터는 systemd와 cgroup을 맞춰줘야 함
+설치한 OS의 cgroup 기본 관리자인 systemd와 docker, kubelet의
+cgoupfs 관리가 별개로 작동하는 혼란을 방지하기 위해 systemd로 통합해주는 과정이다.
+```bash
+sudo mkdir /etc/docker (이미 있으면 생략)
+cat <<EOF | sudo tee /etc/docker/daemon.json
+{
+  "exec-opts": ["native.cgroupdriver=systemd"],
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "100m"
+  },
+  "storage-driver": "overlay2"
+}
+EOF
+sudo systemctl enable docker
+sudo systemctl daemon-reload
+sudo systemctl restart docker
+```
+```bash
+sudo docker info | grep -i cgroup
+
+Cgroup Driver: systemd
+Cgroup Version: 1
+```
+```bash
+sudo systemctl start kubelet
+sudo systemctl enable kubelet
+```
+
+### 4. Create a cluster with kubeadm
+4-1. Initialize your control-plane node   
+a) swap off
+  ```bash
+  sudo swapoff -a
+  ```
+b) [ERROR CRI]: container runtime is not running 발생 시
+  ```bash
+  sudo nano /etc/containerd/config.toml
+  disabled_plugins 항목에서 CRI 제거
+  sudo systemctl restart containerd
+  ```
+```bash
+sudo kubeadm init --ignore-preflight-errors=all --pod-network-cidr=10.0.1.0/24
+
+mkdir -p $HOME/.kube
+sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+
+kubectl get nodes
+
+NAME                STATUS     ROLES           AGE   VERSION
+master-virtualbox   NotReady   control-plane   54m   v1.25.3
+```
+
+4-2. Install a Pod network add-on(CNI)
+container network 설치(weave, Callico, Flannel 등) [추가 설명 링크]
+```bash
+# Flannel install
+sudo kubectl apply -f https://github.com/coreos/flannel/raw/master/Documentation/kube-flannel.yml
+
+sudo kubectl get pods -n kube-system -o wide
+
+NAME                STATUS   ROLES           AGE     VERSION
+master-virtualbox   Ready    control-plane   6m36s   v1.25.3
+```
+
+### 5. worker node join
+a) swap off
+  ```bash
+  sudo swapoff -a
+  ```
+b) [ERROR CRI]: container runtime is not running 발생 시
+  ```bash
+  sudo nano /etc/containerd/config.toml
+  disabled_plugins 항목에서 CRI 제거
+  sudo systemctl restart containerd
+  ```
+```bash
+sudo kubeadm join 10.0.1.4:6443 --token {master node initialize 시 발행받은 token} --discovery-token-ca-cert-hash {master node initialize 시 발행받은 hash}
+```
+
+### 6. master node 확인
+```bash
+sudo kubectl get nodes -o wide
+```
