@@ -61,6 +61,18 @@ sudo apt-get install -y kubelet kubeadm kubectl
 sudo apt-mark hold kubelet kubeadm kubectl
 ```
 
+2-3 잘 켜졌는지 체크
+```
+systemctl status kubelet
+systemctl status kubeadm
+systemctl status kubectl
+```
+
+case report 
+* 만약 kubelet이 정상적으로 작동하지 않는다면 `journalctl -xeu kubelet` 로 로그를 확인 후 조치한다.
+* `unknown service runtime.v1alpha2.RuntimeService"` 오류 발생 시 `containerd config default > /etc/containerd/config.toml` 수행 후 containerd 재시작
+
+
 ### 3. systemd - cgroup   
 kubernetes 1.22버전부터는 systemd와 cgroup을 맞춰줘야 함
 설치한 OS의 cgroup 기본 관리자인 systemd와 docker, kubelet의
