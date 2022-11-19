@@ -4,6 +4,7 @@
 ### 0. VM setting
 - 각각을 master node / worker1 node / worker2 node로 지정한다.
 - 위 그림과 같이 cluster에 NAT network를 설정하고, 각 노드에 고정 ip를 설정한다.
+- 모든 설치는 root로 진행하는 편이 정신건강에 이롭다
 
 ### 1. docker install
 ```bash
