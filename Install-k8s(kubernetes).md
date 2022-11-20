@@ -65,8 +65,6 @@ sudo apt-mark hold kubelet kubeadm kubectl
 2-3 잘 켜졌는지 체크
 ```
 systemctl status kubelet
-systemctl status kubeadm
-systemctl status kubectl
 ```
 
 case report 
