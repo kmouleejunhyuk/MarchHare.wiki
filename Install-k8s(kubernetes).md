@@ -1,9 +1,10 @@
 # k8s(kubernetes) 설치
-[cluster figure 첨부]
+<img src="https://user-images.githubusercontent.com/66052001/203072035-2c7c0b4f-47ac-4867-8602-f6c7eea1fb23.png" width="50%" height="50%"></img>
 
 ### 0. VM setting
 - 각각을 master node / worker1 node / worker2 node로 지정한다.
 - 위 그림과 같이 cluster에 NAT network를 설정하고, 각 노드에 고정 ip를 설정한다.
+  - NAT network : NAT(Network Address Translation)은 사설 IP를 공인 IP로 변경에 필요한 주소 변환 서비스   풀어 설명하자면 라우터(router)등의 장비를 사용하여 다수의 사설 IP(private IP)를 하나의 공인 IP(public IP) 주소로 변환하는 기술
 - 모든 설치는 root로 진행하는 편이 정신건강에 이롭다
 
 ### 1. docker install
