@@ -118,7 +118,8 @@ b) [ERROR CRI]: container runtime is not running 발생 시
   sudo systemctl restart containerd
   ```
 ```bash
-sudo kubeadm init --ignore-preflight-errors=all --pod-network-cidr=10.0.1.0/24
+sudo kubeadm init --ignore-preflight-errors=all --pod-network-cidr=your_network_cidr
+# network_cidr: your network prefix(if your network ip starts with 192.168.0.x, then 192.168.0.0/16
 
 mkdir -p $HOME/.kube
 sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
@@ -134,6 +135,7 @@ master-virtualbox   NotReady   control-plane   54m   v1.25.3
 container network 설치(weave, Callico, Flannel 등) [추가 설명 링크]
 ```bash
 # Flannel install
+# WARNING: no Worker node should be connected
 sudo kubectl apply -f https://github.com/coreos/flannel/raw/master/Documentation/kube-flannel.yml
 
 sudo kubectl get pods -n kube-system -o wide
