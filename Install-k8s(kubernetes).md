@@ -163,3 +163,45 @@ sudo kubeadm join 10.0.1.4:6443 --token {master node initialize 시 발행받은
 ```bash
 sudo kubectl get nodes -o wide
 ```
+
+# k8s(kubernetes) dashboard run in master
+```
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.4.0/aio/deploy/recommended.yaml
+(pod가 hang인 것 같다면: kubectl describe po kubernetes-dashboard-6db586b496-zf8k2 -n kubernetes-dashboard)
+```
+create serviceaccount(SA) in master
+```
+cat <<EOF | sudo tee kubernetes-dashboard-rbac.yaml
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: admin-user
+  namespace: kubernetes-dashboard
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: admin-user
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-admin
+subjects:
+- kind: ServiceAccount
+  name: admin-user
+  namespace: kubernetes-dashboard
+EOF
+
+kubectl apply -f kubernetes-dashboard-rbac.yaml
+```
+토큰 발급 후 SSH proxy 접속
+```
+#master
+kubectl -n kubernetes-dashboard create token admin-user
+kubectl port-forward -n kubernetes-dashboard service/kubernetes-dashboard 8080:443
+
+#in local(dashboard를 띄울 pc)
+ssh -L 12345:localhost:8080 user@ip_address_to_master
+# https://localhost:12345로 접속
+```
