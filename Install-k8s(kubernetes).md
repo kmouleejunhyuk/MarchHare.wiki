@@ -66,7 +66,7 @@ sudo apt-mark hold kubelet kubeadm kubectl
 
 2-3 잘 켜졌는지 체크
 ```
-systemctl status kubelet
+systemctl status kubelet (kubeadm init 이전에는 실행 불가)
 ```
 
 case report 
