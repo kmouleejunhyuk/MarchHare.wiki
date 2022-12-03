@@ -136,7 +136,9 @@ container network 설치(weave, Callico, Flannel 등) [추가 설명 링크]
 ```bash
 # Flannel install
 # WARNING: no Worker node should be connected
-sudo kubectl apply -f https://github.com/coreos/flannel/raw/master/Documentation/kube-flannel.yml
+wget https://github.com/coreos/flannel/raw/master/Documentation/kube-flannel.yml
+(edit kube-flannel.yml net-conf part to your cidr)
+sudo kubectl apply -f kube-flannel.yml
 
 sudo kubectl get pods -n kube-system -o wide
 
