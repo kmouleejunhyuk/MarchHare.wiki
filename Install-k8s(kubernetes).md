@@ -168,7 +168,7 @@ sudo kubectl get nodes -o wide
 
 # k8s(kubernetes) dashboard run in master
 ```
-kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.4.0/aio/deploy/recommended.yaml
+https://kubernetes.io/docs/tasks/access-application-cluster/web-ui-dashboard/ 참조(버젼 다르면 unlikely to pool image)
 (pod가 hang인 것 같다면: kubectl describe po kubernetes-dashboard-6db586b496-zf8k2 -n kubernetes-dashboard)
 ```
 create serviceaccount(SA) in master
