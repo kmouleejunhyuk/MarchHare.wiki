@@ -119,7 +119,7 @@ b) [ERROR CRI]: container runtime is not running 발생 시
   ```
 ```bash
 sudo kubeadm init --ignore-preflight-errors=all --pod-network-cidr=your_network_cidr
-# network_cidr: your network prefix(if your network ip starts with 192.168.0.x, then 192.168.0.0/16
+# network_cidr: must not conflict your network prefix(if your network ip starts with 192.168.0.x, then 192.168.n.0/16 where n is not 0)
 
 mkdir -p $HOME/.kube
 sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
